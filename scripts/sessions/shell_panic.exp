@@ -1,0 +1,5 @@
+# image: shell
+# result: FAIL
+expect tsh>
+send panic\n
+expect KERNEL PANIC: shell requested panic
