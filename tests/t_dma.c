@@ -98,28 +98,34 @@ KTEST(bad_parameters)
 KTEST(write_to_read_only_mapping_faults)
 {
     struct iommu_stats s0, s1;
-    uint32_t *src = (uint32_t *)kmalloc(64), *ro = (uint32_t *)kmalloc(64);
+    uint32_t *src = (uint32_t *)kmalloc(64), *ro = (uint32_t *)kmalloc(64), *out = (uint32_t *)kmalloc(64);
     uint32_t keep[16];
-    KASSERT(src && ro);
+    KASSERT(src && ro && out);
 
     fill(src, 16, 0xA0u);
     fill(ro, 16, 0xB0u);
     memcpy(keep, ro, sizeof(keep));
     dma_addr_t s = dma_map(src, 64, DMA_TO_DEVICE);
     dma_addr_t r = dma_map(ro, 64, DMA_TO_DEVICE);              /* read-only for the device */
+    dma_addr_t o = dma_map(out, 64, DMA_FROM_DEVICE);           /* writable */
 
     iommu_get_stats(&s0);
-    KASSERT_EQ(dma_memcpy(r, s, 64, TMO), TS_EFAULT);
+    KASSERT_EQ(dma_memcpy(r, s, 64, TMO), TS_EFAULT);           /* writing into a read-only mapping */
     iommu_get_stats(&s1);
     KASSERT(same(ro, keep, 16));                                /* memory untouched */
     KASSERT_EQ(s1.faults, s0.faults + 1);
     KASSERT_EQ(s1.last_fault_type, IOMMU_FAULT_PERM_W);
 
-    KASSERT_EQ(dma_memcpy(s, r, 64, TMO), TS_OK);               /* reading it is fine */
+    memset(out, 0, 64);
+    KASSERT_EQ(dma_memcpy(o, r, 64, TMO), TS_OK);               /* reading it is fine */
+    KASSERT(same(out, keep, 16));
+
+    dma_unmap(o, 64);
     dma_unmap(r, 64);
     dma_unmap(s, 64);
     kfree(src);
     kfree(ro);
+    kfree(out);
     return 0;
 }
 
