@@ -1,0 +1,11 @@
+build/
+*.vcd
+*.fst
+*.hex
+*.bin
+*.elf
+*.o
+*.d
+*.log
+*.map
+__pycache__/
