@@ -1,0 +1,19 @@
+# image: shell
+# result: PASS
+expect tsh>
+send echo abcX\b\bcd\n
+expect \nabcd\n
+expect tsh>
+send \n
+expect tsh>
+send frobnicate\n
+expect unknown command: frobnicate
+expect tsh>
+send sleep 3\n
+expect slept 3 ticks
+expect tsh>
+send sleep notanumber\n
+expect error: invalid argument
+expect tsh>
+send exit 0\n
+expect bye
