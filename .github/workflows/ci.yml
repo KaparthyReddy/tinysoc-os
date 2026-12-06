@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  VERILATOR_VERSION: v5.054
+  CROSS: riscv64-unknown-elf-
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: tinysoc-os
+    steps:
+      - name: Check out tinysoc-os
+        uses: actions/checkout@v4
+        with:
+          path: tinysoc-os
+
+      # The RTL and the boot ROM come from the tinysoc-bringup repo (same owner).
+      # If that repo is private, add `token: ${{ secrets.SOC_REPO_TOKEN }}` here.
+      - name: Check out tinysoc-bringup (RTL, boot ROM)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/tinysoc-bringup
+          path: tinysoc-bringup
+
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3 git autoconf bison flex help2man perl ccache libfl2 libfl-dev \
+            gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
+
+      - name: Restore Verilator
+        id: vcache
+        uses: actions/cache@v4
+        with:
+          path: ~/verilator
+          key: verilator-${{ env.VERILATOR_VERSION }}-ubuntu-24.04
+
+      - name: Build Verilator ${{ env.VERILATOR_VERSION }}
+        if: steps.vcache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$VERILATOR_VERSION" https://github.com/verilator/verilator.git /tmp/verilator-src
+          cd /tmp/verilator-src
+          autoconf
+          ./configure --prefix="$HOME/verilator"
+          make -j"$(nproc)"
+          make install
+
+      - name: Add Verilator to PATH
+        run: echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
+
+      - name: Tool versions
+        run: |
+          verilator --version
+          ${CROSS}gcc --version | head -1
+
+      - name: Compile every source file
+        run: make check
+
+      - name: Build all images (the linker refuses anything that does not fit in 64 KiB)
+        run: make images size
+
+      - name: Build the boot ROM (from tinysoc-bringup) and the simulator
+        run: |
+          make rom
+          make sim
+
+      - name: Regression (kernel tests, demos, shell sessions; SRAM boot and UART boot; 2 seeds)
+        run: make regress ARGS="--seeds 2 --uart"
+
+      - name: Upload simulation logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-logs
+          path: tinysoc-os/build/logs
+          if-no-files-found: ignore
