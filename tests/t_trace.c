@@ -120,7 +120,7 @@ KTEST(soft_multiply_divide)
     volatile uint32_t m1 = 65535, m2 = 65537;
     KASSERT_EQ(m1 * m2, 0xFFFFFFFFu);
     volatile int32_t n1 = -1234, n2 = 5678;
-    KASSERT_EQ(n1 * n2, (uint32_t)-7007852);
+    KASSERT_EQ(n1 * n2, (uint32_t)-7006652);
     return 0;
 }
 
