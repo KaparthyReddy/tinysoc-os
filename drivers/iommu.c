@@ -105,6 +105,11 @@ dma_addr_t iova_alloc(uint32_t npages)
     uint32_t f = critical_enter();
     uint32_t run = 0, start = 0;
     for (uint32_t i = 0; i < IOVA_PAGES; i++) {
+        if ((i & 31u) == 0 && bitmap[i >> 5] == 0xFFFFFFFFu) {   /* whole word in use: skip it */
+            run = 0;
+            i += 31;
+            continue;
+        }
         if (bit_get(i)) { run = 0; continue; }
         if (run == 0) start = i;
         if (++run == need) {
