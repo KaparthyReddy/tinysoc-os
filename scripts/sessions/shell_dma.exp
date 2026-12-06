@@ -1,0 +1,16 @@
+# image: shell
+# result: PASS
+expect tsh>
+send dma 512\n
+expect : ok\n
+expect tsh>
+send iommu\n
+expect 0 pages mapped
+expect 0 faults
+expect 1 transfers, 512 bytes, 0 errors, 2 maps, 2 unmaps
+expect tsh>
+send dma 6\n
+expect error: invalid argument
+expect tsh>
+send exit\n
+expect bye
