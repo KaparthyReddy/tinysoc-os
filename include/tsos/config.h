@@ -10,11 +10,11 @@
 #define CONFIG_MAX_THREADS      16
 #define CONFIG_DEFAULT_STACK    1024     /* bytes */
 #define CONFIG_IRQ_STACK        1024     /* must match arch/riscv/link.ld */
-#define CONFIG_HEAP_SIZE        (16 * 1024)
-#define CONFIG_PAGE_POOL_PAGES  3        /* 4 KiB pages for IOMMU page tables */
-#define CONFIG_TRACE_ENTRIES    128
-#define CONFIG_UART_RX_BUF      64
-#define CONFIG_UART_TX_BUF      128
+#define CONFIG_HEAP_SIZE        (12 * 1024)
+#define CONFIG_PAGE_POOL_PAGES  3        /* 4 KiB pages for IOMMU page tables (2 used by the driver) */
+#define CONFIG_TRACE_ENTRIES    64       /* power of two */
+#define CONFIG_UART_RX_BUF      64       /* power of two */
+#define CONFIG_UART_TX_BUF      128      /* power of two */
 #define CONFIG_KLOG_LINE        128
 
 #ifndef CONFIG_UART_TX_IRQ
