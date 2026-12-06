@@ -1,0 +1,23 @@
+# image: shell
+# result: PASS
+expect tsh>
+send help\n
+expect dma
+expect tsh>
+send ps\n
+expect kworker
+expect idle
+expect main
+expect tsh>
+send mem\n
+expect heap:
+expect check=0
+expect tsh>
+send echo hello world\n
+expect \nhello world\n
+expect tsh>
+send uptime\n
+expect ticks (
+expect tsh>
+send exit\n
+expect bye
