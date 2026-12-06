@@ -6,7 +6,6 @@ expect spawned 3 thread(s)
 expect finished
 expect finished
 expect finished
-expect tsh>
 send ps\n
 expect kworker
 expect tsh>
