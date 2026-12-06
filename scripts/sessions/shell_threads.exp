@@ -1,0 +1,18 @@
+# image: shell
+# result: PASS
+expect tsh>
+send spawn 3\n
+expect spawned 3 thread(s)
+expect finished
+expect finished
+expect finished
+expect tsh>
+send ps\n
+expect kworker
+expect tsh>
+send irq\n
+expect irq 1:
+expect spurious: 0
+expect tsh>
+send exit\n
+expect bye
