@@ -418,8 +418,8 @@ KTEST(completion_from_timer_isr)
     ktimer_init(&tm, cb_complete, NULL);
     cb_in_isr = 0;
 
+    tick_t t0 = tick_now();                         /* before the timer starts, so no tick can slip between */
     ktimer_start(&tm, 3, 0);
-    tick_t t0 = tick_now();
     KASSERT_EQ(wait_for_completion(&comp, ms_to_ticks(1000)), TS_OK);
     tick_t dt = tick_now() - t0;
     KASSERT(dt >= 3 && dt <= 4);
